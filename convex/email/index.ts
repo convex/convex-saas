@@ -47,6 +47,7 @@ export async function sendEmail(options: SendEmailOptions) {
       to: options.to,
       subject: options.subject,
       html: options.html,
+      text: options.text,
     });
     return { status: "success", data: { success: true, data } } as const;
   }

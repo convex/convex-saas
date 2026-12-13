@@ -55,4 +55,43 @@ describe("sendViaSequenzy", () => {
       },
     );
   });
+
+  it("rejects 200 responses without explicit success and emailSendId", async () => {
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })) as typeof fetch;
+
+    await assert.rejects(() =>
+      sendViaSequenzy("seq_live_test", {
+        from: "noreply@example.com",
+        to: "user@example.com",
+        subject: "Verify",
+        text: "Code <1234>",
+      }),
+    );
+  });
+
+  it("escapes plain text fallback when html is empty", async () => {
+    let body = "";
+    globalThis.fetch = (async (_input: string | URL | Request, opts?: RequestInit) => {
+      body = String(opts?.body ?? "");
+      return new Response(JSON.stringify({ success: true, emailSendId: "send_9" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }) as typeof fetch;
+
+    const res = await sendViaSequenzy("seq_live_test", {
+      from: "noreply@example.com",
+      to: "user@example.com",
+      subject: "Plain",
+      html: "",
+      text: "Hello <world> & team",
+    });
+
+    assert.equal(res.id, "send_9");
+    assert.equal(JSON.parse(body).body, "<pre>Hello &lt;world&gt; &amp; team</pre>");
+  });
 });
