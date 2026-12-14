@@ -63,13 +63,18 @@ describe("sendViaSequenzy", () => {
         headers: { "Content-Type": "application/json" },
       })) as typeof fetch;
 
-    await assert.rejects(() =>
-      sendViaSequenzy("seq_live_test", {
-        from: "noreply@example.com",
-        to: "user@example.com",
-        subject: "Verify",
-        text: "Code <1234>",
-      }),
+    await assert.rejects(
+      () =>
+        sendViaSequenzy("seq_live_test", {
+          from: "noreply@example.com",
+          to: "user@example.com",
+          subject: "Verify",
+          text: "Code <1234>",
+        }),
+      (err: Error) => {
+        assert.match(err.message, /Sequenzy send failed \(200\)/);
+        return true;
+      },
     );
   });
 
